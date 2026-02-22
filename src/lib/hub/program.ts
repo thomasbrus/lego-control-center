@@ -19,6 +19,9 @@ from usys import stdin, stdout
 from ustruct import unpack, pack_into, calcsize
 from uselect import poll
 from micropython import const # This is key for saving RAM
+from micropython import kbd_intr
+
+kbd_intr(-1) #disable KeyboardInterrupt
 
 PORT_NAMES = ('A', 'B', 'C', 'D', 'E', 'F')
 PORTS = tuple(getattr(Port, name) for name in PORT_NAMES if hasattr(Port, name))
