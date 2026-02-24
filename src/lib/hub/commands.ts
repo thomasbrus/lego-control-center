@@ -16,6 +16,9 @@ export enum CommandType {
   SET_SENSOR_LIGHT = 0x30,
 }
 
+// Prevents conflict with special REPL character sequences (Ctrl-C for KeyboardInterrupt, CTRL-E for paste mode, etc.)
+const CTRL_OFFSET = 6;
+
 /**
  * Creates a command buffer matching the protocol format: <Bhhhh>
  * (1 byte command + 4 signed shorts for args)
@@ -25,7 +28,7 @@ function createCommandBuffer(commandType: CommandType, args: number[] = []): Arr
   const view = new DataView(buffer);
   view.setUint8(0, commandType);
   for (let i = 0; i < 4; i++) {
-    view.setInt16(1 + i * 2, args[i] ?? 0, true);
+    view.setInt16(1 + i * 2, (args[i] ?? 0) + CTRL_OFFSET, true);
   }
   return buffer;
 }

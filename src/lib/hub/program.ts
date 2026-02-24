@@ -19,9 +19,6 @@ from usys import stdin, stdout
 from ustruct import unpack, pack_into, calcsize
 from uselect import poll
 from micropython import const # This is key for saving RAM
-from micropython import kbd_intr
-
-kbd_intr(-1) #disable KeyboardInterrupt
 
 PORT_NAMES = ('A', 'B', 'C', 'D', 'E', 'F')
 PORTS = tuple(getattr(Port, name) for name in PORT_NAMES if hasattr(Port, name))
@@ -144,6 +141,8 @@ class CommandProtocol:
 
 app_data = AppData(CommandProtocol.FORMAT)
 
+CTRL_OFFSET = 6
+
 class CommandHandler:
     __slots__ = ("poller",)
 
@@ -164,7 +163,9 @@ class CommandHandler:
         payload = bytes([command_type]) + stdin.buffer.read(CommandProtocol.SIZE - 1)
         values = unpack(CommandProtocol.FORMAT, payload)
 
-        args = values[1:]
+        command_type = values[0]
+        args = [v - CTRL_OFFSET for v in values[1:]]
+
         self.handle_command(command_type, args)
 
     def process_app_data(self):
