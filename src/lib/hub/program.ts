@@ -141,6 +141,8 @@ class CommandProtocol:
 
 app_data = AppData(CommandProtocol.FORMAT)
 
+CTRL_OFFSET = 6
+
 class CommandHandler:
     __slots__ = ("poller",)
 
@@ -161,7 +163,9 @@ class CommandHandler:
         payload = bytes([command_type]) + stdin.buffer.read(CommandProtocol.SIZE - 1)
         values = unpack(CommandProtocol.FORMAT, payload)
 
-        args = values[1:]
+        command_type = values[0]
+        args = [v - CTRL_OFFSET for v in values[1:]]
+
         self.handle_command(command_type, args)
 
     def process_app_data(self):
